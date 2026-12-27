@@ -14,6 +14,150 @@ export type Database = {
   }
   public: {
     Tables: {
+      advertiser_checks: {
+        Row: {
+          rera_number: string
+          rera_status: string
+          review_note: string
+          trusted: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          rera_number?: string
+          rera_status?: string
+          review_note?: string
+          trusted?: boolean
+          user_id: string
+        }
+        Update: {
+          rera_number?: string
+          rera_status?: string
+          review_note?: string
+          trusted?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advertiser_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      enquiries: {
+        Row: {
+          buyer_email: string
+          buyer_id: string
+          buyer_name: string
+          buyer_phone: string
+          created_at: string
+          id: string
+          kind: string
+          listing_id: string
+          message: string
+          owner_id: string
+          reply: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_email: string
+          buyer_id: string
+          buyer_name: string
+          buyer_phone?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          listing_id: string
+          message?: string
+          owner_id: string
+          reply?: string
+          status?: string
+        }
+        Update: {
+          buyer_email?: string
+          buyer_id?: string
+          buyer_name?: string
+          buyer_phone?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          listing_id?: string
+          message?: string
+          owner_id?: string
+          reply?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enquiries_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enquiries_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enquiries_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_reports: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          reason: string
+          reporter_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          reason: string
+          reporter_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_reports_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           agency_name: string
@@ -21,6 +165,8 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          phone: string
+          phone_reveal_enabled: boolean
         }
         ComputedFields: never
         Insert: {
@@ -29,6 +175,8 @@ export type Database = {
           created_at?: string
           display_name?: string
           id: string
+          phone?: string
+          phone_reveal_enabled?: boolean
         }
         Update: {
           agency_name?: string
@@ -36,6 +184,8 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          phone?: string
+          phone_reveal_enabled?: boolean
         }
         Relationships: []
       }
@@ -57,6 +207,8 @@ export type Database = {
           property_type: string
           purpose: string
           ready: boolean
+          requires_review: boolean
+          review_note: string
           status: string
         }
         ComputedFields: never
@@ -77,6 +229,8 @@ export type Database = {
           property_type: string
           purpose: string
           ready?: boolean
+          requires_review?: boolean
+          review_note?: string
           status?: string
         }
         Update: {
@@ -96,6 +250,8 @@ export type Database = {
           property_type?: string
           purpose?: string
           ready?: boolean
+          requires_review?: boolean
+          review_note?: string
           status?: string
         }
         Relationships: []
@@ -119,15 +275,73 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      contact_advertiser: {
+        Args: {
+          buyer_phone?: string
+          listing_id: string
+          message?: string
+          reveal?: boolean
+        }
+        Returns: {
+          enquiry_id: string
+          phone: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      listing_badges: {
+        Args: { listing_id: string }
+        Returns: {
+          contact_verified: boolean
+          rera_verified: boolean
+        }[]
+      }
+      reply_enquiry: {
+        Args: { enquiry_id: string; response: string }
+        Returns: undefined
+      }
+      resolve_report: {
+        Args: { hide_listing: boolean; report_id: string }
+        Returns: undefined
+      }
+      review_listing: {
+        Args: { approve: boolean; listing_id: string; note?: string }
+        Returns: undefined
+      }
+      review_rera: {
+        Args: { advertiser_id: string; approve: boolean; note?: string }
+        Returns: undefined
+      }
+      submit_rera: { Args: { registration: string }; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -254,6 +468,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

@@ -1,0 +1,6 @@
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { Sparkles } from 'lucide-react';
+import { pageHead } from '@/lib/marketplace';
+import { BOOST_PRICE_INR,BOOST_DURATION_DAYS } from '@/lib/marketplace-rules';
+export const Route=createFileRoute('/boosts')({head:()=>pageHead('Featured listing boosts','Optional paid promotion for your property listings. Ordinary posting stays free.'),component:Boosts});
+function Boosts(){return <main className="content-section boosts-page"><span className="eyebrow">MORE VISIBILITY, YOUR CHOICE</span><h1 className="workspace-title">Give your listing the spotlight.</h1><p className="page-intro">Ordinary property posting stays free for owners and agents.</p><section className="account-panel boost-card"><Sparkles size={32}/><h2>Featured listing boost</h2><strong className="boost-price">₹{BOOST_PRICE_INR.toLocaleString('en-IN')}</strong><span>for {BOOST_DURATION_DAYS} days</span><p>Optional featured placement for an approved, live listing. A boost never earns a verification badge or guarantees enquiries.</p><p className="review-notice">Not available to purchase yet. Payment setup is awaiting confirmation. No payment will be taken.</p><Link to="/account" className="primary-button">Manage my listings</Link></section></main>}

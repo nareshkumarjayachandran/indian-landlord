@@ -35,3 +35,4 @@ use the editor.
 
 - Lovable Cloud owns account profiles, listings, shortlists and private photo storage; all browser reads and mutations use the generated client with RLS, so private data stays owner-scoped.
 - AccountProvider owns the sole auth subscription and cache invalidation; public account screens show a sign-in invitation without fetching private data while signed out.
+- Marketplace role checks and review/contact mutations are enforced by Lovable Cloud functions and triggers; client controls are not authority, so users cannot self-grant trust or bypass review.
