@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { properties, filterProperties, type Property, type Filters } from './properties';
 import type { Tables } from '@/integrations/supabase/types';
 export async function listingToProperty(row:Tables<'property_listings'>):Promise<Property>{
- const path=row.photo_paths[0];let image='';if(path){const {data}=await supabase.storage.from('property-photos').createSignedUrl(path,3600);image=data?.signedUrl??'';}
+ const path=row.photo_paths[0];let image='';if(path){const {data,error}=await supabase.storage.from('property-photos').createSignedUrl(path,3600);if(error)throw new Error('The property photo could not load. Please try again.');image=data?.signedUrl??'';}
  return {id:row.id,name:row.name,city:row.city,locality:row.locality,type:row.property_type,purpose:row.purpose,price:Number(row.price),beds:row.beds,baths:row.baths,area:row.area,image,tag:'OWNER LISTING',ready:row.ready,description:row.description,sample:false};
 }
 export async function getProperty(id:string){const sample=properties.find(p=>p.id===id);if(sample)return sample;if(!/^[0-9a-f-]{36}$/i.test(id))return null;const {data,error}=await supabase.from('property_listings').select('*').eq('id',id).eq('status','published').maybeSingle();if(error)throw new Error('Unable to load this property. Please try again.');return data?listingToProperty(data):null;}

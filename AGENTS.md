@@ -32,3 +32,6 @@ use the editor.
 ## Architecture
 - Use TanStack file routes for discovery, listings, property details, shortlist and guides; shared portal UI lives in src/components so navigation stays consistent.
 - Keep the illustrative catalogue and pure filtering helpers in src/lib/properties.ts until live inventory is connected; sample listings must be identified as samples.
+
+- Lovable Cloud owns account profiles, listings, shortlists and private photo storage; all browser reads and mutations use the generated client with RLS, so private data stays owner-scoped.
+- AccountProvider owns the sole auth subscription and cache invalidation; public account screens show a sign-in invitation without fetching private data while signed out.
