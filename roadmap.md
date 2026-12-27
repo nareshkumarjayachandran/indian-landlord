@@ -3,7 +3,9 @@
 - [x] Enforce first-listing approval and add protected moderation/report review.
 - [x] Add accurate contact badges and optional RERA review.
 - [x] Add featured boost preparation at ₹999 for 30 days and enable test payments.
-- [ ] Connect the featured boost purchase, verified payment activation and expiry; payment enablement completed, purchase flow remains unfinished.
+- [x] Connect featured boost checkout, protected payment activation, sponsored labels and expiry (actual checkout opened; signed simulated activation checked).
+- [ ] A completed card checkout and real provider delivery need a manual test; payment iframe cannot be automated.
+- [ ] Live payments require readiness and identity verification, plus publishing the latest checkout changes.
 - [x] Check marketplace rules, access boundaries and desktop/tablet/phone screens (29 tests and two-account browser journey).
 - [ ] Enquiry email alerts await an owned sender domain.
 - [ ] Initial administrator awaits the owner's registered account email.

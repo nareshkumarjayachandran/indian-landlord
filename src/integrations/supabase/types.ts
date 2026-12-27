@@ -47,6 +47,51 @@ export type Database = {
           },
         ]
       }
+      boost_purchases: {
+        Row: {
+          created_at: string
+          ends_at: string | null
+          environment: string
+          id: string
+          listing_id: string
+          starts_at: string | null
+          status: string
+          transaction_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at?: string | null
+          environment: string
+          id?: string
+          listing_id: string
+          starts_at?: string | null
+          status?: string
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string | null
+          environment?: string
+          id?: string
+          listing_id?: string
+          starts_at?: string | null
+          status?: string
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boost_purchases_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enquiries: {
         Row: {
           buyer_email: string
@@ -198,6 +243,7 @@ export type Database = {
           city: string
           created_at: string
           description: string
+          featured_until: string | null
           id: string
           locality: string
           name: string
@@ -210,8 +256,11 @@ export type Database = {
           requires_review: boolean
           review_note: string
           status: string
+          test_featured_until: string | null
+          featured_active: boolean | null
+          test_featured_active: boolean | null
         }
-        ComputedFields: never
+        ComputedFields: "featured_active" | "test_featured_active"
         Insert: {
           advertiser_type?: string
           area: number
@@ -220,6 +269,7 @@ export type Database = {
           city: string
           created_at?: string
           description?: string
+          featured_until?: string | null
           id?: string
           locality: string
           name: string
@@ -232,6 +282,7 @@ export type Database = {
           requires_review?: boolean
           review_note?: string
           status?: string
+          test_featured_until?: string | null
         }
         Update: {
           advertiser_type?: string
@@ -241,6 +292,7 @@ export type Database = {
           city?: string
           created_at?: string
           description?: string
+          featured_until?: string | null
           id?: string
           locality?: string
           name?: string
@@ -253,6 +305,7 @@ export type Database = {
           requires_review?: boolean
           review_note?: string
           status?: string
+          test_featured_until?: string | null
         }
         Relationships: []
       }
@@ -296,6 +349,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_boost: {
+        Args: {
+          payment_environment: string
+          payment_transaction: string
+          purchase_uuid: string
+        }
+        Returns: undefined
+      }
+      begin_boost: {
+        Args: { listing_uuid: string; payment_environment: string }
+        Returns: string
+      }
       contact_advertiser: {
         Args: {
           buyer_phone?: string
@@ -307,6 +372,12 @@ export type Database = {
           enquiry_id: string
           phone: string
         }[]
+      }
+      featured_active: {
+        Args: { "": Database["public"]["Tables"]["property_listings"]["Row"] }
+        Returns: {
+          error: true
+        } & "the function public.featured_active with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache"
       }
       has_role: {
         Args: {
@@ -339,6 +410,12 @@ export type Database = {
         Returns: undefined
       }
       submit_rera: { Args: { registration: string }; Returns: undefined }
+      test_featured_active: {
+        Args: { "": Database["public"]["Tables"]["property_listings"]["Row"] }
+        Returns: {
+          error: true
+        } & "the function public.test_featured_active with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache"
+      }
     }
     Enums: {
       app_role: "admin"

@@ -1,11 +1,13 @@
 import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { properties, filterProperties, type Property, type Filters } from './properties';
+import { getPaddleEnvironment } from './paddle';
+import { isFeatured } from './boost-rules';
 import type { Tables } from '@/integrations/supabase/types';
-export async function listingToProperty(row:Tables<'property_listings'>):Promise<Property>{
+export async function listingToProperty(row:Omit<Tables<'property_listings'>,'featured_active'|'test_featured_active'>):Promise<Property>{
  const path=row.photo_paths[0];let image='';if(path){const {data,error}=await supabase.storage.from('property-photos').createSignedUrl(path,3600);if(error)throw new Error('The property photo could not load. Please try again.');image=data?.signedUrl??'';}
  const {data:badges,error:badgeError}=await supabase.rpc('listing_badges',{listing_id:row.id});if(badgeError)throw new Error('Verification status could not load.');
- return {contactVerified:badges?.[0]?.contact_verified??false,reraVerified:badges?.[0]?.rera_verified??false,id:row.id,name:row.name,city:row.city,locality:row.locality,type:row.property_type,purpose:row.purpose,price:Number(row.price),beds:row.beds,baths:row.baths,area:row.area,image,tag:'OWNER LISTING',ready:row.ready,description:row.description,sample:false};
+ return {featured:isFeatured(getPaddleEnvironment()==='sandbox'?row.test_featured_until:row.featured_until),contactVerified:badges?.[0]?.contact_verified??false,reraVerified:badges?.[0]?.rera_verified??false,id:row.id,name:row.name,city:row.city,locality:row.locality,type:row.property_type,purpose:row.purpose,price:Number(row.price),beds:row.beds,baths:row.baths,area:row.area,image,tag:'OWNER LISTING',ready:row.ready,description:row.description,sample:false};
 }
 export async function getProperty(id:string){const sample=properties.find(p=>p.id===id);if(sample)return sample;if(!/^[0-9a-f-]{36}$/i.test(id))return null;const {data,error}=await supabase.from('property_listings').select('*').eq('id',id).eq('status','published').maybeSingle();if(error)throw new Error('Unable to load this property. Please try again.');return data?listingToProperty(data):null;}
 export const propertyOptions=(id:string)=>queryOptions({queryKey:['property',id],queryFn:()=>getProperty(id),staleTime:60000});
@@ -16,7 +18,7 @@ export const catalogOptions=(filters:Filters={},page=1)=>queryOptions({queryKey:
  if(filters.type&&filters.type!=='All')query=query.eq('property_type',filters.type);
  if(filters.budget&&Number.isFinite(Number(filters.budget)))query=query.lte('price',Number(filters.budget));
  if(filters.purpose==='New projects')query=query.eq('ready',false);else if(filters.ready==='yes')query=query.eq('ready',true);
- query=filters.sort==='low'||filters.sort==='high'?query.order('price',{ascending:filters.sort==='low'}).order('id'):query.order('created_at',{ascending:false}).order('id');
+ query=filters.sort==='low'||filters.sort==='high'?query.order('price',{ascending:filters.sort==='low'}).order('id'):query.order(getPaddleEnvironment()==='sandbox'?'test_featured_active':'featured_active',{ascending:false}).order('created_at',{ascending:false}).order('id');
  const offset=(Math.max(1,page)-1)*24;const {data,error,count}=await query.range(offset,offset+23);if(error)throw new Error('Unable to load live listings. Please try again.');
  const live=await Promise.all((data??[]).map(listingToProperty));let sample=filterProperties(properties,{...filters,purpose:filters.purpose==='New projects'?'Buy':filters.purpose});if(filters.purpose==='New projects')sample=sample.filter(p=>!p.ready);
  const combined=page===1?[...live,...sample]:live;if(filters.sort==='low')combined.sort((a,b)=>a.price-b.price);if(filters.sort==='high')combined.sort((a,b)=>b.price-a.price);

@@ -1,0 +1,3 @@
+CREATE FUNCTION public.featured_active(public.property_listings) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT coalesce($1.featured_until>now(),false) $$;
+CREATE FUNCTION public.test_featured_active(public.property_listings) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT coalesce($1.test_featured_until>now(),false) $$;
+GRANT EXECUTE ON FUNCTION public.featured_active(public.property_listings),public.test_featured_active(public.property_listings) TO anon,authenticated,service_role;
