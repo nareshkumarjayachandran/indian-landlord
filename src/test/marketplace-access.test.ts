@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs';
+import { createClient,type SupabaseClient } from '@supabase/supabase-js';
+import { beforeAll,afterAll,describe,it,expect } from 'vitest';
+import type { Database } from '@/integrations/supabase/types';
+// Opt-in live RLS checks against a temporary test account. Never run as a real customer.
+const statePath=process.env['MARKETPLACE_TEST_STORAGE_STATE'];
+describe.skipIf(!statePath)('Marketplace access and first-listing rules',()=>{
+ let client:SupabaseClient<Database>;let anon:SupabaseClient<Database>;let uid='';let listingId='';
+ beforeAll(async()=>{
+  const state=JSON.parse(readFileSync(statePath!,'utf8'));
+  const entry=state.origins.flatMap((o:{localStorage:{name:string;value:string}[]})=>o.localStorage).find((e:{name:string})=>e.name.endsWith('auth-token'));
+  if(!entry)throw new Error('Temporary test session required');
+  const session=JSON.parse(entry.value);uid=session.user.id;
+  const env=readFileSync('.env','utf8');const value=(key:string)=>env.match(new RegExp(`^${key}=["']?([^"'\\n]+)`, 'm'))?.[1]??'';
+  const url=value('VITE_SUPABASE_URL');const key=value('VITE_SUPABASE_PUBLISHABLE_KEY');
+  client=createClient<Database>(url,key,{global:{headers:{Authorization:`Bearer ${session.access_token}`}},auth:{persistSession:false,autoRefreshToken:false}});
+  anon=createClient<Database>(url,key,{auth:{persistSession:false}});
+  const {data,error}=await client.from('property_listings').insert({owner_id:uid,name:'Temporary access rule check',city:'Bangalore',locality:'Test locality',property_type:'Apartment',purpose:'Buy',price:1000000,area:1000,status:'published'}).select('id').single();
+  if(error)throw error;listingId=data.id;
+ });
+ afterAll(async()=>{if(listingId){const {error}=await client.from('property_listings').delete().eq('id',listingId);if(error)throw error;}});
+ it('keeps an untrusted account first listing pending',async()=>{const {data,error}=await client.from('property_listings').select('status').eq('id',listingId).single();expect(error).toBeNull();expect(data?.status).toBe('pending')});
+ it('hides pending listings from signed-out visitors',async()=>{const {data,error}=await anon.from('property_listings').select('id').eq('id',listingId);expect(error).toBeNull();expect(data).toEqual([])});
+ it('does not let an owner bypass pending review',async()=>{const {data,error}=await client.from('property_listings').update({status:'published'}).eq('id',listingId).select('status').single();expect(error).toBeNull();expect(data?.status).toBe('pending')});
+ it('prevents customers granting themselves trusted publishing',async()=>{const {error}=await client.from('advertiser_checks').upsert({user_id:uid,trusted:true});expect(error).not.toBeNull()});
+ it('requires administrator authority to approve listings',async()=>{const {error}=await client.rpc('review_listing',{listing_id:listingId,approve:true});expect(error).not.toBeNull()});
+ it('does not reveal contact details for a hidden listing',async()=>{const {data,error}=await client.rpc('contact_advertiser',{listing_id:listingId,reveal:true});expect(error).not.toBeNull();expect(data).toBeNull()});
+ it('does not allow enquiry recipients to be impersonated directly',async()=>{const {error}=await client.from('enquiries').insert({listing_id:listingId,owner_id:uid,buyer_id:uid,buyer_name:'Fake lead',buyer_email:'test@example.com',message:'Bypass contact validation'});expect(error).not.toBeNull()});
+});
