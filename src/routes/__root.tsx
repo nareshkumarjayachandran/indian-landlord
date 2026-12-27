@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Header, Footer, SavedProvider, ClientReady } from "@/components/portal";
+import { AccountProvider } from "@/components/account-context";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -125,8 +126,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <SavedProvider><Header /><ClientReady /><Outlet /><Footer /></SavedProvider> breaks all child routes. */}
-      <SavedProvider><Header /><ClientReady /><Outlet /><Footer /></SavedProvider>
+      {/* Required: nested routes render here. Removing <AccountProvider><SavedProvider><Header /><ClientReady /><Outlet /><Footer /></SavedProvider></AccountProvider> breaks all child routes. */}
+      <AccountProvider><SavedProvider><Header /><ClientReady /><Outlet /><Footer /></SavedProvider></AccountProvider>
     </QueryClientProvider>
   );
 }

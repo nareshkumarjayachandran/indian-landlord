@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          agency_name: string
+          avatar_path: string
+          created_at: string
+          display_name: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agency_name?: string
+          avatar_path?: string
+          created_at?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          agency_name?: string
+          avatar_path?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
       property_listings: {
         Row: {
           advertiser_type: string
@@ -27,6 +52,7 @@ export type Database = {
           locality: string
           name: string
           owner_id: string
+          photo_paths: string[]
           price: number
           property_type: string
           purpose: string
@@ -46,6 +72,7 @@ export type Database = {
           locality: string
           name: string
           owner_id: string
+          photo_paths?: string[]
           price: number
           property_type: string
           purpose: string
@@ -64,6 +91,7 @@ export type Database = {
           locality?: string
           name?: string
           owner_id?: string
+          photo_paths?: string[]
           price?: number
           property_type?: string
           purpose?: string
