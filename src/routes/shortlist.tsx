@@ -1,0 +1,6 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { Heart } from 'lucide-react';
+import { PropertyCard, useSaved } from '@/components/portal';
+import { properties } from '@/lib/properties';
+export const Route=createFileRoute('/shortlist')({head:()=>({meta:[{title:'Your shortlist — Nestora'},{name:'description',content:'Keep your favourite properties together while you explore.'},{property:'og:title',content:'Your shortlist — Nestora'},{property:'og:description',content:'Homes that caught your eye.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Shortlist});
+function Shortlist(){const {saved}=useSaved();return <main className="content-section shortlist-page"><span className="eyebrow">THE ONES THAT FEEL RIGHT</span><h1>Your shortlist</h1><p className="page-intro">A little closer to finding your place. Shortlists last for this visit in the preview.</p>{saved.length?<div className="property-grid">{properties.filter(p=>saved.includes(p.id)).map(p=><PropertyCard key={p.id} property={p}/>)}</div>:<div className="empty-state"><Heart size={44}/><h2>Your next home could be a heart away.</h2><p>Tap the heart on any property to keep it here.</p><Link to="/listings" className="primary-button">Explore properties</Link></div>}</main>}

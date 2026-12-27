@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Use TanStack file routes for discovery, listings, property details, shortlist and guides; shared portal UI lives in src/components so navigation stays consistent.
+- Keep the illustrative catalogue and pure filtering helpers in src/lib/properties.ts until live inventory is connected; sample listings must be identified as samples.

@@ -1,23 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Building2, Check, ChevronRight, Compass, House, MapPin, Search, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PropertyCard, SectionHeading } from '@/components/portal';
+import { cities, heroImage, properties } from '@/lib/properties';
+export const Route=createFileRoute('/')({head:()=>({meta:[{title:'Nestora — Find a place to call yours'},{name:'description',content:'Discover homes, rentals and commercial properties across India with Nestora.'},{property:'og:title',content:'Nestora — Find a place to call yours'},{property:'og:description',content:'A thoughtful way to discover your next home in India.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Home});
+function Home(){const [purpose,setPurpose]=useState('Buy');const [q,setQ]=useState('');const [type,setType]=useState('All');const navigate=useNavigate();return <>
+<section className="hero"><div className="hero-copy"><span className="eyebrow"><span className="tiny-line"/> YOUR NEXT CHAPTER STARTS HERE</span><h1>Find a place<br/>to call <em>yours.</em></h1><p>More than a property. A space for your life.<br/>Discover homes that feel right, across India.</p><div className="hero-proof"><span className="proof-icon"><ShieldCheck size={19}/></span><span>Thoughtfully curated. Confidently chosen.</span></div></div><div className="hero-photo"><img src={heroImage} alt="Contemporary villa with a courtyard pool and tropical palms" fetchPriority="high"/><div className="hero-photo-shade"/><span className="image-caption"><span className="caption-dot"/> SPACES THAT INSPIRE</span><Link to="/property/$id" params={{id:'1'}} className="featured-label"><div><span>THE PALM RESIDENCES</span><p>Extraordinary living, Whitefield</p></div><ArrowUpRight size={22}/></Link></div>
+<form className="search-panel" onSubmit={e=>{e.preventDefault();void navigate({to:'/listings',search:{purpose,q,type}})}}><div className="search-tabs">{['Buy','Rent','New projects','Commercial'].map(t=><button key={t} type="button" className={purpose===t?'selected':''} onClick={()=>setPurpose(t)}>{t}</button>)}</div><div className="search-fields"><div className="location-field"><MapPin size={21}/><input aria-label="City or locality" placeholder="Enter city, locality or project" value={q} onChange={e=>setQ(e.target.value)}/></div><Select value={type} onValueChange={setType}><SelectTrigger aria-label="Property type" className="type-trigger"><SelectValue placeholder="Property type">{type==='All'?'All property types':type}</SelectValue></SelectTrigger><SelectContent>{['All','Apartment','Villa','Office'].map(t=><SelectItem key={t} value={t}>{t==='All'?'All property types':t}</SelectItem>)}</SelectContent></Select><button className="primary-button" type="submit"><Search size={18}/> Search properties</button></div><div className="popular-searches">POPULAR SEARCHES <button type="button" onClick={()=>setQ('Whitefield')}>Whitefield</button><button type="button" onClick={()=>setQ('Sarjapur Road')}>Sarjapur Road</button><button type="button" onClick={()=>setQ('Bangalore')}>Bangalore <ArrowUpRight size={12}/></button></div></form>
+</section><div className="trust-strip"><span><ShieldCheck/> A more trusted search</span><span><House/> Homes for every chapter</span><span><Compass/> Local knowledge, better decisions</span><span><Check/> No place like your place</span></div>
+<section className="content-section cities-section"><SectionHeading eyebrow="A CITY. A LIFESTYLE. A NEW BEGINNING." title="Where do you want to live?" description="Explore possibilities in India's most loved cities."><Link to="/listings" className="text-link">Explore all cities <ArrowRight size={16}/></Link></SectionHeading><div className="city-grid">{cities.map((city,i)=><Link key={city} to="/listings" search={{q:city}} className="city-card"><div className={`city-art city-art-${i}`}><Building2 size={i%2?40:48} strokeWidth={1}/><div className="city-art-sun"/><span className="city-art-building"/></div><strong>{city}</strong><span>{['The garden city','The city of dreams','The heart of India','The city of pearls','Coastal charm','A fresh perspective'][i]}</span></Link>)}</div></section>
+<section className="content-section featured-section"><SectionHeading eyebrow="HANDPICKED FOR YOUR NEXT MOVE" title="Exceptional homes. Real possibilities." description="A little inspiration for the place you'll love coming home to."><Link to="/listings" search={{purpose:'Buy'}} className="text-link">View all properties <ArrowRight size={16}/></Link></SectionHeading><div className="property-grid">{properties.slice(0,3).map(p=><PropertyCard key={p.id} property={p}/>)}</div></section>
+<section className="journey-section"><div><span className="eyebrow">EVERY MOVE MATTERS</span><h2>A home for every<br/>version of you.</h2><p>First home. More room. A fresh start.<br/>We're here for whatever comes next.</p><Link to="/listings" className="text-link">Find your next chapter <ArrowRight size={17}/></Link></div><Link to="/listings" search={{purpose:'Buy'}} className="journey-card"><span className="journey-icon"><House size={25}/></span><h3>Buy your dream home</h3><p>Make room for a lifetime of memories.</p><ArrowUpRight size={24}/></Link><Link to="/listings" search={{purpose:'Rent'}} className="journey-card"><span className="journey-icon"><Building2 size={25}/></span><h3>Find your perfect rental</h3><p>A space that fits the way you live.</p><ArrowUpRight size={24}/></Link></section>
+<section className="content-section insights-preview"><SectionHeading eyebrow="A LITTLE KNOWLEDGE GOES A LONG WAY" title="Make your next move a smarter one."><Link to="/insights" className="text-link">Explore insights <ArrowRight size={16}/></Link></SectionHeading><div className="insight-grid">{[{icon:TrendingUp,title:'Understand the neighbourhood',text:'Look beyond the address. Find what makes a locality feel like home.'},{icon:ShieldCheck,title:'Your home-buying checklist',text:'From paperwork to possession, know what to check before you commit.'},{icon:Sparkles,title:'Find a space that fits',text:'Discover the details that make a house work for your everyday life.'}].map(item=><Link key={item.title} to="/insights" className="insight-card"><item.icon size={25}/><h3>{item.title}</h3><p>{item.text}</p><span>Read the guide <ChevronRight size={15}/></span></Link>)}</div></section>
+</>}
