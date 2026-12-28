@@ -31,12 +31,12 @@ export const Route = createFileRoute('/agent')({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: 'AI property agent — Indian Landlord' },
+      { title: 'Built-in property guide — Indian Landlord' },
       {
         name: 'description',
-        content: 'Chat with the Indian Landlord property agent about homes, plots and workspaces listed on the portal.',
+        content: 'Chat with the Indian Landlord property guide about homes, plots and workspaces listed on the portal.',
       },
-      { property: 'og:title', content: 'AI property agent — Indian Landlord' },
+      { property: 'og:title', content: 'Built-in property guide — Indian Landlord' },
       {
         property: 'og:description',
         content: 'Describe what you need and the agent recommends from the properties actually listed here.',
@@ -54,6 +54,7 @@ function AgentPage() {
   const [status, setStatus] = useState<ChatStatus>('ready');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [historyReady, setHistoryReady] = useState(false);
   const composerRef = useRef<HTMLDivElement>(null);
   const history = useServerFn(getAgentHistory);
   const clear = useServerFn(clearAgentHistory);
@@ -65,12 +66,14 @@ function AgentPage() {
   useEffect(() => {
     if (!user) {
       setMessages([]);
+      setHistoryReady(false);
       return;
     }
+    setHistoryReady(false);
     let active = true;
     void history()
       .then(({ messages: saved }) => {
-        if (active) setMessages(saved);
+        if (active) { setMessages(saved); setHistoryReady(true); }
       })
       .catch(() => {
         if (active) setError('Your conversation could not be loaded. Please try again.');
@@ -78,13 +81,14 @@ function AgentPage() {
     return () => {
       active = false;
     };
-  }, [user, history]);
+  }, [user?.id, history]);
 
   useEffect(() => {
     if (user && status === 'ready') focusComposer();
   }, [user, status, messages.length]);
 
   async function send(text: string) {
+    if (!historyReady || status === 'submitted' || status === 'streaming') return;
     let question: string;
     try {
       question = validateAgentMessage(text);
@@ -105,7 +109,7 @@ function AgentPage() {
     const token = sessionData.session?.access_token;
     if (!token) {
       setStatus('error');
-      setError('Please sign in to chat with the property agent.');
+      setError('Please sign in to chat with the property guide.');
       return;
     }
 
@@ -173,11 +177,11 @@ function AgentPage() {
 
   return (
     <main className="content-section agent-page">
-      <span className="eyebrow">AI PROPERTY AGENT</span>
-      <h1>Talk to your property agent</h1>
+      <span className="eyebrow">FREE PROPERTY GUIDE</span>
+      <h1>Talk to your property guide</h1>
       <p className="page-intro">
-        One continuous conversation, saved to your account so it follows you between devices. The agent answers only
-        from the properties actually listed here.
+        One continuous conversation, saved to your account so it follows you between devices. The built-in guide remembers your search preferences and checks current published listings on every question.
+        No paid AI calls; ordinary hosting and account storage costs still apply.
       </p>
 
       {loading ? (
@@ -185,7 +189,7 @@ function AgentPage() {
       ) : !user ? (
         <div className="agent-signin">
           <img src="/favicon.svg" alt="" width={64} height={64} />
-          <h2>Sign in to chat with the agent</h2>
+          <h2>Sign in to chat with the guide</h2>
           <p>Your conversation is saved to your account and stays private to you.</p>
           <Link to="/auth" className="primary-button">
             Sign in to chat
@@ -197,12 +201,12 @@ function AgentPage() {
             <span className="agent-identity">
               <img src="/favicon.svg" alt="" width={34} height={34} />
               <span>
-                <strong>Indian Landlord agent</strong>
-                <small>Answers from listed properties only</small>
+                <strong>Indian Landlord guide</strong>
+                <small>Built-in rules · No AI usage charges</small>
               </span>
             </span>
             <button className="text-link" type="button" onClick={clearConversation} disabled={!messages.length}>
-              Clear conversation
+              Clear conversation & preferences
             </button>
           </div>
 
@@ -211,7 +215,7 @@ function AgentPage() {
               {!messages.length ? (
                 <ConversationEmptyState
                   icon={<img src="/favicon.svg" alt="" width={64} height={64} />}
-                  title="Ask your property agent"
+                  title="Ask your property guide"
                   description="Describe the city, budget and home type you need, and it will recommend from the properties listed here."
                 />
               ) : (
@@ -219,7 +223,10 @@ function AgentPage() {
                   <Message key={message.id} from={message.role}>
                     <MessageContent>
                       {message.role === 'assistant' ? (
-                        <MessageResponse>{message.content}</MessageResponse>
+                        <MessageResponse components={{a: ({href, children}) => {
+                          const id = href?.match(/^\/property\/([a-zA-Z0-9-]+)$/)?.[1];
+                          return id ? <Link to="/property/$id" params={{id}}>{children}</Link> : <span>{children}</span>;
+                        }}}>{message.content}</MessageResponse>
                       ) : (
                         message.content
                       )}
@@ -230,7 +237,7 @@ function AgentPage() {
               {status === 'submitted' && (
                 <Message from="assistant">
                   <MessageContent>
-                    <Shimmer>Thinking about your search…</Shimmer>
+                    <Shimmer>Checking current listings…</Shimmer>
                   </MessageContent>
                 </Message>
               )}
@@ -259,11 +266,11 @@ function AgentPage() {
               <PromptInputTextarea
                 placeholder="Describe the home, plot or workspace you are looking for…"
                 maxLength={1200}
-                disabled={status === 'submitted' || status === 'streaming'}
+                disabled={!historyReady || status === 'submitted' || status === 'streaming'}
               />
               <PromptInputFooter className="justify-between">
-                <small>AI suggestions are not property verification.</small>
-                <PromptInputSubmit status={status} disabled={status === 'submitted' || status === 'streaming'} />
+                <small>Matching is not property verification.</small>
+                <PromptInputSubmit status={status} disabled={!historyReady || status === 'submitted' || status === 'streaming'} />
               </PromptInputFooter>
             </PromptInput>
           </div>
@@ -271,7 +278,7 @@ function AgentPage() {
           {!messages.length && (
             <div className="agent-suggestions">
               {SUGGESTIONS.map((suggestion) => (
-                <button key={suggestion} type="button" className="outline-button" onClick={() => void send(suggestion)}>
+                <button key={suggestion} type="button" className="outline-button" disabled={!historyReady} onClick={() => void send(suggestion)}>
                   {suggestion}
                 </button>
               ))}

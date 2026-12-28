@@ -1,0 +1,1 @@
+ALTER POLICY "Seekers own guide preferences" ON public.guide_preferences USING ((select auth.uid()) = user_id) WITH CHECK ((select auth.uid()) = user_id);

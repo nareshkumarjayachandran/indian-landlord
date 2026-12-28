@@ -1,5 +1,5 @@
 import type { Property } from './properties';
-// Activated on the owner's decision that seekers pay nothing; usage runs on the workspace's AI allowance.
+// Built-in matching is enabled without any paid model requests.
 export const homeMatchingEnabled: boolean = true;
 export type MatchHome = Pick<Property, 'id'|'name'|'city'|'locality'|'type'|'purpose'|'price'|'beds'|'area'|'ready'|'description'|'sample'>;
 export function homeText(home: MatchHome) {

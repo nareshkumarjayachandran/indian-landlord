@@ -185,6 +185,33 @@ export type Database = {
           },
         ]
       }
+      guide_preferences: {
+        Row: {
+          preferences: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          preferences?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          preferences?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guide_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_reports: {
         Row: {
           created_at: string

@@ -8,7 +8,7 @@ export const getHomeMatches=createServerFn({method:'POST'}).middleware([requireS
  .handler(async({data,context})=>{
   const {setResponseHeader}=await import('@tanstack/react-start/server');
   setResponseHeader('Cache-Control','private, no-store');
-  if(!homeMatchingEnabled)return {matches:[],error:'AI matching is paused until the owner approves AI usage costs.'};
+  if(!homeMatchingEnabled)return {matches:[],error:'Property matching is unavailable.'};
   const ids=[...new Set(data.ids)];
   const liveIds=ids.filter(id=>z.uuid().safeParse(id).success);
   const homes=properties.filter(home=>ids.includes(home.id)).map(home=>({...home,sample:true}));

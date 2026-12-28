@@ -21,5 +21,8 @@
 
 - [x] Fix the approved sitemap SEO finding and check public-only discovery (served XML verified; 50 tests passed).
 
-- [x] Activate AI Gateway preference matching on property results; seekers pay nothing and usage runs on the workspace AI allowance.
-- [x] Add the AI property agent as one continuous account-saved conversation; streamed reply, reload restore, home matching and phone layout checked with a signed-in test account.
+- [x] Replace paid AI matching with built-in exact property matching; no AI usage charges.
+- [x] Add one account-saved property guide conversation with private preference memory and current published listing queries.
+
+- [x] Replace both AI model paths with built-in exact property matching and private saved preferences.
+- [x] Update guide labels and contact guidance; 75 tests passed, plus signed-in browser checks for matching, follow-up/reload memory, clearing memory, contact boundaries and desktop/tablet/phone layouts.

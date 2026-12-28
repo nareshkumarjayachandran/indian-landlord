@@ -11,10 +11,10 @@ export const getAgentHistory = createServerFn({ method: 'GET' })
       .from('agent_messages')
       .select('id, role, content, created_at')
       .eq('user_id', context.userId)
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
       .limit(200);
     if (error) throw new Error('Your conversation could not be loaded. Please try again.');
-    return { messages: (data ?? []) as AgentMessage[] };
+    return { messages: ((data ?? []) as AgentMessage[]).reverse() };
   });
 
 export const clearAgentHistory = createServerFn({ method: 'POST' })
@@ -22,5 +22,7 @@ export const clearAgentHistory = createServerFn({ method: 'POST' })
   .handler(async ({ context }) => {
     const { error } = await context.supabase.from('agent_messages').delete().eq('user_id', context.userId);
     if (error) throw new Error('Your conversation could not be cleared. Please try again.');
+    const { error: memoryError } = await context.supabase.from('guide_preferences').delete().eq('user_id', context.userId);
+    if (memoryError) throw new Error('Your saved preferences could not be cleared. Please try again.');
     return { cleared: true };
   });

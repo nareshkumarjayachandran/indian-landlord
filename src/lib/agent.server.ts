@@ -1,82 +1,34 @@
-import { GatewayError, streamResponse } from '@lovable.dev/ai-gateway';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AGENT_HISTORY_LIMIT, agentInstructions, trimHistory, type AgentListing } from './agent-rules';
-
-const AGENT_MODEL = 'openai/gpt-6.1-sol';
-
-type HistoryRow = { role: 'user' | 'assistant'; content: string };
-
+import { properties } from './properties';
+import { exactMatches, guidePreferencesSchema, guideReply, readPreferences, type GuidePreferences } from './property-guide';
 export type AgentTurnResult = { reply: string; saved: boolean };
 
-/**
- * One turn of the seeker's single account-saved conversation: load the recent
- * turns, save the question, stream the model's reply, then save the reply once.
- */
-export async function runAgentTurn({
-  supabase,
-  userId,
-  message,
-  listings,
-  onDelta,
-}: {
-  supabase: SupabaseClient;
-  userId: string;
-  message: string;
-  listings: AgentListing[];
-  onDelta: (text: string) => void;
-}): Promise<AgentTurnResult> {
-  const { data: rows, error: historyError } = await supabase
-    .from('agent_messages')
-    .select('role, content')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(AGENT_HISTORY_LIMIT);
-  if (historyError) throw new Error('Your conversation could not be loaded. Please try again.');
-
-  const history = trimHistory((rows ?? []) as HistoryRow[]).reverse();
-
-  const { error: questionError } = await supabase
-    .from('agent_messages')
-    .insert({ user_id: userId, role: 'user', content: message });
-  if (questionError) throw new Error('Your question could not be saved. Please try again.');
-
-  const input = [
-    ...history.map((row) => ({ role: row.role, content: row.content })),
-    { role: 'user' as const, content: message },
-  ];
-
-  let reply = '';
-  try {
-    const stream = await streamResponse({
-      model: AGENT_MODEL,
-      instructions: agentInstructions(listings),
-      input,
-    });
-    for await (const event of stream) {
-      if (event.type === 'response.output_text.delta') {
-        reply += event.delta;
-        onDelta(event.delta);
-      }
-    }
-  } catch (error) {
-    if (error instanceof GatewayError) {
-      console.error('Agent generation failed', { code: error.code, outcome: error.outcome, ids: error.ids });
-      // A filtered result is discarded, never retried or rephrased automatically.
-      if (error.remote?.code === 'content_filter') return { reply: '', saved: false };
-    } else {
-      console.error('Agent generation failed', error);
-    }
-    throw error;
-  }
-
-  if (!reply.trim()) return { reply: '', saved: false };
-
-  const { error: replyError } = await supabase
-    .from('agent_messages')
-    .insert({ user_id: userId, role: 'assistant', content: reply });
-  if (replyError) {
-    console.error('Agent reply could not be saved', replyError.message);
-    return { reply, saved: false };
-  }
-  return { reply, saved: true };
+/** Current data is filtered in Cloud, never memorised as a stale catalogue. */
+export async function currentGuideHomes(supabase: SupabaseClient, p: GuidePreferences) {
+  let query = supabase.from('property_listings').select('id,name,city,locality,property_type,purpose,price,beds,area,ready').eq('status','published');
+  if (p.city) query=query.ilike('city',p.city.replace(/[%_]/g,''));
+  if (p.type) query=query.eq('property_type',p.type);
+  if (p.purpose) query=query.eq('purpose',p.purpose);
+  if (p.maxPrice!==undefined) query=query.lte('price',p.maxPrice);
+  if (p.minPrice!==undefined) query=query.gte('price',p.minPrice);
+  if (p.beds!==undefined) query=query.eq('beds',p.beds);
+  if (p.ready!==undefined) query=query.eq('ready',p.ready);
+  const {data:rows,error}=await query.order('price',{ascending:true}).order('id',{ascending:true}).limit(5);
+  if (error) throw new Error('Current listings could not be checked. Please try again.');
+  const live = (rows??[]).map(row=>({id:String(row.id), name:String(row.name), city:String(row.city), locality:String(row.locality), type:String(row.property_type), purpose:String(row.purpose), price:Number(row.price), beds:Number(row.beds), area:Number(row.area), ready:Boolean(row.ready), sample:false}));
+  return exactMatches([...live,...properties.map(h=>({...h,sample:true}))],p,5);
+}
+export async function runAgentTurn({supabase,userId,message,onDelta}: {supabase:SupabaseClient;userId:string;message:string;onDelta:(text:string)=>void}): Promise<AgentTurnResult> {
+  const {data:memory,error:memoryError}=await supabase.from('guide_preferences').select('preferences').eq('user_id',userId).maybeSingle();
+  if (memoryError) throw new Error('Your saved preferences could not be loaded.');
+  const stored=guidePreferencesSchema.safeParse(memory?.preferences??{});
+  const p=readPreferences(message,stored.success?stored.data:{});
+  const homes=await currentGuideHomes(supabase,p);
+  const {error:saveError}=await supabase.from('guide_preferences').upsert({user_id:userId,preferences:p,updated_at:new Date().toISOString()});
+  if (saveError) throw new Error('Your preferences could not be saved.');
+  const reply=guideReply(p,homes,message);
+  const time = Date.now();
+  const {error}=await supabase.from('agent_messages').insert([{user_id:userId,role:'user',content:message,created_at:new Date(time).toISOString()},{user_id:userId,role:'assistant',content:reply,created_at:new Date(time+1).toISOString()}]);
+  onDelta(reply);
+  return {reply,saved:!error};
 }

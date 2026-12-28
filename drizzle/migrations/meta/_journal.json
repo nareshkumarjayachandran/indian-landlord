@@ -85,6 +85,20 @@
       "when": 1798468424039,
       "tag": "0011_agent_conversation_history",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798470356682,
+      "tag": "0012_property_guide_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798470379919,
+      "tag": "0013_optimize_guide_preference_policy",
+      "breakpoints": true
     }
   ]
 }
