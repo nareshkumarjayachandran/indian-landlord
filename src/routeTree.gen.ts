@@ -21,9 +21,12 @@ import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as PostPropertyRouteImport } from './routes/post-property'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShortlistRouteImport } from './routes/shortlist'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PropertyIdRouteImport } from './routes/property.$id'
 import { Route as ApiAgentChatRouteImport } from './routes/api/agent/chat'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -90,6 +93,16 @@ const PostPropertyRoute = PostPropertyRouteImport.update({
   path: '/post-property',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -103,6 +116,11 @@ const ShortlistRoute = ShortlistRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PropertyIdRoute = PropertyIdRouteImport.update({
@@ -146,9 +164,12 @@ export interface FileRoutesByFullPath {
   '/insights': typeof InsightsRoute
   '/listings': typeof ListingsRoute
   '/post-property': typeof PostPropertyRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/shortlist': typeof ShortlistRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/property/$id': typeof PropertyIdRoute
   '/api/agent/chat': typeof ApiAgentChatRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -168,9 +189,12 @@ export interface FileRoutesByTo {
   '/insights': typeof InsightsRoute
   '/listings': typeof ListingsRoute
   '/post-property': typeof PostPropertyRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/shortlist': typeof ShortlistRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/property/$id': typeof PropertyIdRoute
   '/api/agent/chat': typeof ApiAgentChatRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -191,9 +215,12 @@ export interface FileRoutesById {
   '/insights': typeof InsightsRoute
   '/listings': typeof ListingsRoute
   '/post-property': typeof PostPropertyRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/shortlist': typeof ShortlistRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/property/$id': typeof PropertyIdRoute
   '/api/agent/chat': typeof ApiAgentChatRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -215,9 +242,12 @@ export interface FileRouteTypes {
     | '/insights'
     | '/listings'
     | '/post-property'
+    | '/privacy'
+    | '/refund-policy'
     | '/reset-password'
     | '/shortlist'
     | '/sitemap.xml'
+    | '/terms'
     | '/property/$id'
     | '/api/agent/chat'
     | '/api/ai/chat'
@@ -237,9 +267,12 @@ export interface FileRouteTypes {
     | '/insights'
     | '/listings'
     | '/post-property'
+    | '/privacy'
+    | '/refund-policy'
     | '/reset-password'
     | '/shortlist'
     | '/sitemap.xml'
+    | '/terms'
     | '/property/$id'
     | '/api/agent/chat'
     | '/api/ai/chat'
@@ -259,9 +292,12 @@ export interface FileRouteTypes {
     | '/insights'
     | '/listings'
     | '/post-property'
+    | '/privacy'
+    | '/refund-policy'
     | '/reset-password'
     | '/shortlist'
     | '/sitemap.xml'
+    | '/terms'
     | '/property/$id'
     | '/api/agent/chat'
     | '/api/ai/chat'
@@ -282,9 +318,12 @@ export interface RootRouteChildren {
   InsightsRoute: typeof InsightsRoute
   ListingsRoute: typeof ListingsRoute
   PostPropertyRoute: typeof PostPropertyRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ShortlistRoute: typeof ShortlistRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   PropertyIdRoute: typeof PropertyIdRoute
   ApiAgentChatRoute: typeof ApiAgentChatRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
@@ -378,6 +417,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PostPropertyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -397,6 +450,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/property/$id': {
@@ -450,9 +510,12 @@ const rootRouteChildren: RootRouteChildren = {
   InsightsRoute: InsightsRoute,
   ListingsRoute: ListingsRoute,
   PostPropertyRoute: PostPropertyRoute,
+  PrivacyRoute: PrivacyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ShortlistRoute: ShortlistRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   PropertyIdRoute: PropertyIdRoute,
   ApiAgentChatRoute: ApiAgentChatRoute,
   ApiAiChatRoute: ApiAiChatRoute,
