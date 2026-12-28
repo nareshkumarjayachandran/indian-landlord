@@ -26,4 +26,4 @@ export const catalogOptions=(filters:Filters={},page=1)=>queryOptions({queryKey:
 },staleTime:30000});
 export function validatePhoto(file:Pick<File,'size'|'type'>){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Use a JPG, PNG or WebP photo.');if(file.size>5*1024*1024)throw new Error('Each photo must be 5 MB or smaller.');}
 export function extension(file:File){return file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'}
-export function pageHead(title:string,description:string){return {meta:[{title:`${title} — Nestora`},{name:'description',content:description},{property:'og:title',content:`${title} — Nestora`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}}
+export function pageHead(title:string,description:string){return {meta:[{title:`${title} — Indian Landlord`},{name:'description',content:description},{property:'og:title',content:`${title} — Indian Landlord`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}}

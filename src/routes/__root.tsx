@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Nestora — Find your place" },
+      { title: "Indian Landlord — Find your place" },
       { name: "description", content: "Discover homes, rentals and commercial properties across India." },
-      { name: "author", content: "Nestora" },
-      { property: "og:title", content: "Nestora — Find your place" },
+      { name: "author", content: "Indian Landlord" },
+      { property: "og:title", content: "Indian Landlord — Find your place" },
       { property: "og:description", content: "Discover homes, rentals and commercial properties across India." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
