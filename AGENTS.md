@@ -41,3 +41,5 @@ use the editor.
 - Public listing media uses short-lived server-issued links after checking published status, exact attached paths and the listing owner's folder; anonymous clients have no direct storage read policy.
 
 - Sitemap static URLs derive from explicit route staticData.sitemap decisions via src/lib/sitemap.ts; exclude private workflows and generic/sample detail pages so discovery stays focused.
+
+- AI home matching uses server-only AI Gateway embeddings of authoritative published listing fields and a bounded current-page candidate set; keep sample labels and do not interpret similarity as verification.
