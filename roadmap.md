@@ -14,3 +14,7 @@
 - [x] Add Land / Plot posting, search and appropriate area display.
 - [x] Add safe optional YouTube video links and check persistence and display.
 - [x] Add direct private video uploads alongside YouTube links (MP4 / WebM, 50 MB maximum); reviewer and guest playback checked.
+
+- [x] Refresh the whole website with vibrant colors, raised buttons and cards.
+- [x] Refresh the logo, browser icon and colorful icon treatments.
+- [x] Check the refreshed screens on desktop, tablet and phone.
