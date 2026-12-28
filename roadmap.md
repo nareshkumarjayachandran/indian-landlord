@@ -1,4 +1,6 @@
 # Current work
+- [ ] Diagnose Razorpay Access Denied during connection; awaits a successful account connection and the error's location.
+- [ ] Add verified UPI and QR payment options for boosts and AI subscriptions after Razorpay is connected; keep Paddle unchanged meanwhile.
 - [x] Build private enquiries, replies and signed-in phone reveal leads.
 - [x] Enforce first-listing approval and add protected moderation/report review.
 - [x] Add accurate contact badges and optional RERA review.
