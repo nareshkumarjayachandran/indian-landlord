@@ -71,6 +71,13 @@
       "when": 1798451922667,
       "tag": "0009_private_property_video_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798452369276,
+      "tag": "0010_restrict_anonymous_listing_media_storage",
+      "breakpoints": true
     }
   ]
 }

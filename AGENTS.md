@@ -38,3 +38,4 @@ use the editor.
 - Marketplace role checks and review/contact mutations are enforced by Lovable Cloud functions and triggers; client controls are not authority, so users cannot self-grant trust or bypass review.
 
 - Featured boosts are one-time purchases: authenticated server functions prepare checkout, and provider-confirmed transactions activate placement atomically; keep test and live dates separate so test purchases never promote live listings.
+- Public listing media uses short-lived server-issued links after checking published status, exact attached paths and the listing owner's folder; anonymous clients have no direct storage read policy.

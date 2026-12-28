@@ -4,9 +4,9 @@ import { properties, filterProperties, type Property, type Filters } from './pro
 import { getPaddleEnvironment } from './paddle';
 import { isFeatured } from './boost-rules';
 import type { Tables } from '@/integrations/supabase/types';
+import { getPublishedListingMedia } from './listing-media.functions';
 export async function listingToProperty(row:Omit<Tables<'property_listings'>,'featured_active'|'test_featured_active'>,includeVideo=false):Promise<Property>{
- const path=row.photo_paths[0];let image='';if(path){const {data,error}=await supabase.storage.from('property-photos').createSignedUrl(path,3600);if(error)throw new Error('The property photo could not load. Please try again.');image=data?.signedUrl??'';}
- let videoPlaybackUrl='';if(includeVideo&&row.video_path){const {data,error}=await supabase.storage.from('property-videos').createSignedUrl(row.video_path,3600);if(error)throw new Error('The property video could not load. Please try again.');videoPlaybackUrl=data?.signedUrl??'';}
+ const {image,videoPlaybackUrl}=row.photo_paths.length||(includeVideo&&row.video_path)?await getPublishedListingMedia({data:{listingId:row.id,includeVideo}}):{image:'',videoPlaybackUrl:''};
  const {data:badges,error:badgeError}=await supabase.rpc('listing_badges',{listing_id:row.id});if(badgeError)throw new Error('Verification status could not load.');
  return {videoPlaybackUrl,videoUrl:row.video_url,featured:isFeatured(getPaddleEnvironment()==='sandbox'?row.test_featured_until:row.featured_until),contactVerified:badges?.[0]?.contact_verified??false,reraVerified:badges?.[0]?.rera_verified??false,id:row.id,name:row.name,city:row.city,locality:row.locality,type:row.property_type,purpose:row.purpose,price:Number(row.price),beds:row.beds,baths:row.baths,area:row.area,image,tag:'OWNER LISTING',ready:row.ready,description:row.description,sample:false};
 }
