@@ -42,6 +42,8 @@ use the editor.
 
 - Sitemap static URLs derive from explicit route staticData.sitemap decisions via src/lib/sitemap.ts; exclude private workflows and generic/sample detail pages so discovery stays focused.
 
-- Property matching and the property guide use deterministic rules only, never model or embedding calls, to avoid AI usage charges; keep sample labels and enforce every supported stated constraint.
+- Free property matching and Property Guide stay deterministic with no model calls; the separate paid AI Agent uses AI Gateway after server-side environment-scoped subscription checks, so free visitors cannot trigger paid inference.
+- Subscription state comes from verified Paddle events re-reading provider state; users can only read their own subscriptions, and cancellations retain access until the paid period ends.
+- Saved-search notifications are event-driven private in-app records, with current published listing details rechecked on read; email delivery waits for managed sender-domain setup.
 
 - The property guide saves private per-account preferences in guide_preferences and conversation in agent_messages; authenticated server code filters current published listings in Cloud per request and never trusts browser-supplied catalogue or memory.

@@ -26,3 +26,12 @@
 
 - [x] Replace both AI model paths with built-in exact property matching and private saved preferences.
 - [x] Update guide labels and contact guidance; 75 tests passed, plus signed-in browser checks for matching, follow-up/reload memory, clearing memory, contact boundaries and desktop/tablet/phone layouts.
+
+## Assistant subscription upgrade
+- [x] Add two-choice 3D assistant entry and preserve free guide.
+- [x] Connect INR 299 monthly AI subscription with protected server access, history and end-of-paid-month cancellation.
+- [x] Add saved-search alert inbox with current listings and private preferences.
+- [x] Check unsubscribed access denial, simulated subscribed AI reply/reload, canceled paid-period access, price-change alerts and 1280/768/449/390/320 layouts; 96 tests passed.
+- [ ] Outgoing customer alerts await verified sender domain.
+
+- [ ] Full monthly card payment, real subscription webhook delivery and customer cancellation need a manual provider test; live availability needs provider verification and publishing.

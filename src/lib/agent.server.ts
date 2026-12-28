@@ -19,12 +19,12 @@ export async function currentGuideHomes(supabase: SupabaseClient, p: GuidePrefer
   return exactMatches([...live,...properties.map(h=>({...h,sample:true}))],p,5);
 }
 export async function runAgentTurn({supabase,userId,message,onDelta}: {supabase:SupabaseClient;userId:string;message:string;onDelta:(text:string)=>void}): Promise<AgentTurnResult> {
-  const {data:memory,error:memoryError}=await supabase.from('guide_preferences').select('preferences').eq('user_id',userId).maybeSingle();
+  const {data:memory,error:memoryError}=await supabase.from('guide_preferences').select('preferences,alert_enabled').eq('user_id',userId).maybeSingle();
   if (memoryError) throw new Error('Your saved preferences could not be loaded.');
   const stored=guidePreferencesSchema.safeParse(memory?.preferences??{});
   const p=readPreferences(message,stored.success?stored.data:{});
   const homes=await currentGuideHomes(supabase,p);
-  const {error:saveError}=await supabase.from('guide_preferences').upsert({user_id:userId,preferences:p,updated_at:new Date().toISOString()});
+  const {error:saveError}=await supabase.from('guide_preferences').upsert({user_id:userId,preferences:p,alert_enabled:memory?.alert_enabled??false,updated_at:new Date().toISOString()});
   if (saveError) throw new Error('Your preferences could not be saved.');
   const reply=guideReply(p,homes,message);
   const time = Date.now();
