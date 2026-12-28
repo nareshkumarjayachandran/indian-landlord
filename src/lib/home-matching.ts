@@ -1,6 +1,6 @@
 import type { Property } from './properties';
-// Keep usage paused until the owner approves AI Gateway running costs.
-export const homeMatchingEnabled: boolean = false;
+// Activated on the owner's decision that seekers pay nothing; usage runs on the workspace's AI allowance.
+export const homeMatchingEnabled: boolean = true;
 export type MatchHome = Pick<Property, 'id'|'name'|'city'|'locality'|'type'|'purpose'|'price'|'beds'|'area'|'ready'|'description'|'sample'>;
 export function homeText(home: MatchHome) {
   return `${home.name}. ${home.type} in ${home.locality}, ${home.city}. ${home.purpose}. Price INR ${home.price}${home.purpose === 'Rent' ? ' per month' : ''}. ${home.beds} bedrooms. ${home.area} square feet. ${home.ready ? 'Ready to move' : 'Not ready to move'}. ${(home.description ?? '').slice(0, 1500)}`;

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AgentRouteImport } from './routes/agent'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BoostsRouteImport } from './routes/boosts'
 import { Route as InboxRouteImport } from './routes/inbox'
@@ -22,6 +23,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShortlistRouteImport } from './routes/shortlist'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PropertyIdRouteImport } from './routes/property.$id'
+import { Route as ApiAgentChatRouteImport } from './routes/api/agent/chat'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -37,6 +39,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentRoute = AgentRouteImport.update({
+  id: '/agent',
+  path: '/agent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -89,6 +96,11 @@ const PropertyIdRoute = PropertyIdRouteImport.update({
   path: '/property/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentChatRoute = ApiAgentChatRouteImport.update({
+  id: '/api/agent/chat',
+  path: '/api/agent/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -100,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/agent': typeof AgentRoute
   '/auth': typeof AuthRoute
   '/boosts': typeof BoostsRoute
   '/inbox': typeof InboxRoute
@@ -110,12 +123,14 @@ export interface FileRoutesByFullPath {
   '/shortlist': typeof ShortlistRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/property/$id': typeof PropertyIdRoute
+  '/api/agent/chat': typeof ApiAgentChatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/agent': typeof AgentRoute
   '/auth': typeof AuthRoute
   '/boosts': typeof BoostsRoute
   '/inbox': typeof InboxRoute
@@ -126,6 +141,7 @@ export interface FileRoutesByTo {
   '/shortlist': typeof ShortlistRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/property/$id': typeof PropertyIdRoute
+  '/api/agent/chat': typeof ApiAgentChatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
@@ -133,6 +149,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/agent': typeof AgentRoute
   '/auth': typeof AuthRoute
   '/boosts': typeof BoostsRoute
   '/inbox': typeof InboxRoute
@@ -143,6 +160,7 @@ export interface FileRoutesById {
   '/shortlist': typeof ShortlistRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/property/$id': typeof PropertyIdRoute
+  '/api/agent/chat': typeof ApiAgentChatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
@@ -151,6 +169,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/agent'
     | '/auth'
     | '/boosts'
     | '/inbox'
@@ -161,12 +180,14 @@ export interface FileRouteTypes {
     | '/shortlist'
     | '/sitemap.xml'
     | '/property/$id'
+    | '/api/agent/chat'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/account'
     | '/admin'
+    | '/agent'
     | '/auth'
     | '/boosts'
     | '/inbox'
@@ -177,12 +198,14 @@ export interface FileRouteTypes {
     | '/shortlist'
     | '/sitemap.xml'
     | '/property/$id'
+    | '/api/agent/chat'
     | '/api/public/payments/webhook'
   id:
     | '__root__'
     | '/'
     | '/account'
     | '/admin'
+    | '/agent'
     | '/auth'
     | '/boosts'
     | '/inbox'
@@ -193,6 +216,7 @@ export interface FileRouteTypes {
     | '/shortlist'
     | '/sitemap.xml'
     | '/property/$id'
+    | '/api/agent/chat'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -200,6 +224,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
+  AgentRoute: typeof AgentRoute
   AuthRoute: typeof AuthRoute
   BoostsRoute: typeof BoostsRoute
   InboxRoute: typeof InboxRoute
@@ -210,6 +235,7 @@ export interface RootRouteChildren {
   ShortlistRoute: typeof ShortlistRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PropertyIdRoute: typeof PropertyIdRoute
+  ApiAgentChatRoute: typeof ApiAgentChatRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
@@ -234,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agent': {
+      id: '/agent'
+      path: '/agent'
+      fullPath: '/agent'
+      preLoaderRoute: typeof AgentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -306,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropertyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent/chat': {
+      id: '/api/agent/chat'
+      path: '/api/agent/chat'
+      fullPath: '/api/agent/chat'
+      preLoaderRoute: typeof ApiAgentChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -320,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
+  AgentRoute: AgentRoute,
   AuthRoute: AuthRoute,
   BoostsRoute: BoostsRoute,
   InboxRoute: InboxRoute,
@@ -330,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShortlistRoute: ShortlistRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PropertyIdRoute: PropertyIdRoute,
+  ApiAgentChatRoute: ApiAgentChatRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport

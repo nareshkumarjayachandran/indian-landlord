@@ -21,7 +21,5 @@
 
 - [x] Fix the approved sitemap SEO finding and check public-only discovery (served XML verified; 50 tests passed).
 
-- [x] Prepare AI Gateway preference matching on property results; ranking tests, paused-usage guard, filters and mobile layouts passed. Live inference remains paused pending cost approval.
-- [ ] Add the AI property agent; one continuous account-saved conversation chosen; awaiting AI running-cost approval before activation and end-to-end checks.
-
-- [ ] Confirm AI usage costs are acceptable to the owner before paid inference checks; owner requested free only.
+- [x] Activate AI Gateway preference matching on property results; seekers pay nothing and usage runs on the workspace AI allowance.
+- [x] Add the AI property agent as one continuous account-saved conversation; streamed reply, reload restore, home matching and phone layout checked with a signed-in test account.

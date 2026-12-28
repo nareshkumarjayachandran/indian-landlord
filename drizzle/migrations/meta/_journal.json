@@ -78,6 +78,13 @@
       "when": 1798452369276,
       "tag": "0010_restrict_anonymous_listing_media_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798468424039,
+      "tag": "0011_agent_conversation_history",
+      "breakpoints": true
     }
   ]
 }

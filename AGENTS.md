@@ -43,3 +43,5 @@ use the editor.
 - Sitemap static URLs derive from explicit route staticData.sitemap decisions via src/lib/sitemap.ts; exclude private workflows and generic/sample detail pages so discovery stays focused.
 
 - AI home matching uses server-only AI Gateway embeddings of authoritative published listing fields and a bounded current-page candidate set; keep sample labels and do not interpret similarity as verification.
+
+- The AI property agent keeps one continuous conversation per account in agent_messages, streamed from a server route that verifies the seeker's bearer token and grounds replies in the published catalogue; the browser never supplies the conversation or the listing data.
