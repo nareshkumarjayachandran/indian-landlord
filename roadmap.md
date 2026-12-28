@@ -1,4 +1,6 @@
 # Current work
+- [x] Add public draft Terms & Conditions, Refund Policy and Privacy Notice with footer links.
+- [ ] Finalise seller identity and policy wording; awaits the owner's legal business name or full name and review before publishing for payment readiness.
 - [ ] Diagnose Razorpay Access Denied during connection; awaits a successful account connection and the error's location.
 - [ ] Add verified UPI and QR payment options for boosts and AI subscriptions after Razorpay is connected; keep Paddle unchanged meanwhile.
 - [x] Build private enquiries, replies and signed-in phone reveal leads.
