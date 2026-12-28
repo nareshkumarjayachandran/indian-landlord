@@ -5,7 +5,7 @@ import type { Database } from '@/integrations/supabase/types';
 // Opt-in live RLS checks against a temporary test account. Never run as a real customer.
 const statePath=process.env['MARKETPLACE_TEST_STORAGE_STATE'];
 describe.skipIf(!statePath)('Marketplace access and first-listing rules',()=>{
- let client:SupabaseClient<Database>;let anon:SupabaseClient<Database>;let uid='';let listingId='';
+ let client:SupabaseClient<Database>;let anon:SupabaseClient<Database>;let uid='';let listingId='';let videoPath='';
  beforeAll(async()=>{
   const state=JSON.parse(readFileSync(statePath!,'utf8'));
   const entry=state.origins.flatMap((o:{localStorage:{name:string;value:string}[]})=>o.localStorage).find((e:{name:string})=>e.name.endsWith('auth-token'));
@@ -18,7 +18,16 @@ describe.skipIf(!statePath)('Marketplace access and first-listing rules',()=>{
   const {data,error}=await client.from('property_listings').insert({owner_id:uid,name:'Temporary access rule check',city:'Bangalore',locality:'Test locality',property_type:'Apartment',purpose:'Buy',price:1000000,area:1000,status:'published'}).select('id').single();
   if(error)throw error;listingId=data.id;
  });
- afterAll(async()=>{if(listingId){const {error}=await client.from('property_listings').delete().eq('id',listingId);if(error)throw error;}});
+ afterAll(async()=>{if(videoPath){const {error}=await client.storage.from('property-videos').remove([videoPath]);if(error)throw error;}if(listingId){const {error}=await client.from('property_listings').delete().eq('id',listingId);if(error)throw error;}});
+ it('rejects unsafe video links even outside the form',async()=>{const {error}=await client.from('property_listings').update({video_url:'javascript:alert(1)'}).eq('id',listingId);expect(error).not.toBeNull()});
+ it('rejects another owners video path',async()=>{const {error}=await client.from('property_listings').update({video_path:`11111111-1111-4111-8111-111111111111/${listingId}/video.mp4`}).eq('id',listingId);expect(error).not.toBeNull()});
+ it('keeps an uploaded pending video private',async()=>{
+  videoPath=`${uid}/${listingId}/access-check.mp4`;
+  const upload=await client.storage.from('property-videos').upload(videoPath,new Uint8Array([0,0,0,1]),{contentType:'video/mp4'});expect(upload.error).toBeNull();
+  const update=await client.from('property_listings').update({video_path:videoPath}).eq('id',listingId);expect(update.error).toBeNull();
+  const owner=await client.storage.from('property-videos').createSignedUrl(videoPath,60);expect(owner.error).toBeNull();
+  const guest=await anon.storage.from('property-videos').createSignedUrl(videoPath,60);expect(guest.error).not.toBeNull();
+ });
  it('keeps an untrusted account first listing pending',async()=>{const {data,error}=await client.from('property_listings').select('status').eq('id',listingId).single();expect(error).toBeNull();expect(data?.status).toBe('pending')});
  it('hides pending listings from signed-out visitors',async()=>{const {data,error}=await anon.from('property_listings').select('id').eq('id',listingId);expect(error).toBeNull();expect(data).toEqual([])});
  it('does not let an owner bypass pending review',async()=>{const {data,error}=await client.from('property_listings').update({status:'published'}).eq('id',listingId).select('status').single();expect(error).toBeNull();expect(data?.status).toBe('pending')});

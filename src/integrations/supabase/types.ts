@@ -257,6 +257,8 @@ export type Database = {
           review_note: string
           status: string
           test_featured_until: string | null
+          video_path: string
+          video_url: string
           featured_active: boolean | null
           test_featured_active: boolean | null
         }
@@ -283,6 +285,8 @@ export type Database = {
           review_note?: string
           status?: string
           test_featured_until?: string | null
+          video_path?: string
+          video_url?: string
         }
         Update: {
           advertiser_type?: string
@@ -306,6 +310,8 @@ export type Database = {
           review_note?: string
           status?: string
           test_featured_until?: string | null
+          video_path?: string
+          video_url?: string
         }
         Relationships: []
       }

@@ -1,6 +1,6 @@
 import villa from '@/assets/nestora-villa.asset.json';
 export const heroImage = villa.url;
-export type Property = { id: string; name: string; city: string; locality: string; type: string; purpose: string; price: number; beds: number; baths: number; area: number; image: string; tag: string; ready: boolean; description?:string; sample?:boolean; contactVerified?:boolean; reraVerified?:boolean; featured?:boolean };
+export type Property = { id: string; name: string; city: string; locality: string; type: string; purpose: string; price: number; beds: number; baths: number; area: number; image: string; tag: string; ready: boolean; description?:string; sample?:boolean; contactVerified?:boolean; reraVerified?:boolean; featured?:boolean; videoUrl?:string; videoPlaybackUrl?:string };
 export const properties: Property[] = [
  { id:'1', name:'The Palm Residences', city:'Bangalore', locality:'Whitefield', type:'Villa', purpose:'Buy', price:28500000, beds:4, baths:4, area:3250, image:heroImage, tag:'EXCLUSIVE', ready:true },
  { id:'2', name:'Brigade Lakefront', city:'Bangalore', locality:'Whitefield', type:'Apartment', purpose:'Buy', price:14500000, beds:3, baths:3, area:1840, image:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=850&q=85', tag:'SAMPLE SPOTLIGHT', ready:true },

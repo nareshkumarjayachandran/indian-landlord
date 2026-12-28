@@ -1,0 +1,2 @@
+ALTER TABLE public.property_listings ADD COLUMN video_url text NOT NULL DEFAULT '';
+ALTER TABLE public.property_listings ADD CONSTRAINT listing_video_url_check CHECK (video_url = '' OR video_url ~ '^https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}$');

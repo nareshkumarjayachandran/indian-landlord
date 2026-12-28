@@ -10,3 +10,7 @@
 - [ ] Enquiry email alerts await an owned sender domain.
 - [ ] Initial administrator awaits the owner's registered account email.
 - [ ] Real email confirmation, recovery and social-provider round trips await a real account check.
+
+- [x] Add Land / Plot posting, search and appropriate area display.
+- [x] Add safe optional YouTube video links and check persistence and display.
+- [x] Add direct private video uploads alongside YouTube links (MP4 / WebM, 50 MB maximum); reviewer and guest playback checked.

@@ -57,6 +57,20 @@
       "when": 1798388123289,
       "tag": "0007_active_featured_listing_order",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798451851472,
+      "tag": "0008_listing_youtube_video_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798451922667,
+      "tag": "0009_private_property_video_uploads",
+      "breakpoints": true
     }
   ]
 }
