@@ -24,3 +24,15 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Deploy to Hostinger
+
+Lovable already syncs project changes to this repository's `main` branch. To deploy
+those changes automatically, create a Node.js web app in Hostinger hPanel and connect
+it to this repository's `main` branch. Enable automatic deployment on Git pushes.
+
+Use the repository root as the app directory, run `npm install` to install
+dependencies, `npm run build` to build, and `node .output/server/index.mjs` to start
+the app. The production build targets Node.js; Lovable's preview build keeps its
+platform-specific target. Configure any required production environment variables
+in Hostinger hPanel, not in source control.
