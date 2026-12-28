@@ -39,3 +39,5 @@ use the editor.
 
 - Featured boosts are one-time purchases: authenticated server functions prepare checkout, and provider-confirmed transactions activate placement atomically; keep test and live dates separate so test purchases never promote live listings.
 - Public listing media uses short-lived server-issued links after checking published status, exact attached paths and the listing owner's folder; anonymous clients have no direct storage read policy.
+
+- Sitemap static URLs derive from explicit route staticData.sitemap decisions via src/lib/sitemap.ts; exclude private workflows and generic/sample detail pages so discovery stays focused.

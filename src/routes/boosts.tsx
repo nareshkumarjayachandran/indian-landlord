@@ -11,7 +11,7 @@ import { getPaddleEnvironment,openBoostCheckout } from '@/lib/paddle';
 import { useAccount } from '@/components/account-context';
 import { PaymentTestModeBanner } from '@/components/payment-test-mode-banner';
 import { supabase } from '@/integrations/supabase/client';
-export const Route=createFileRoute('/boosts')({validateSearch:z.object({purchase:z.string().optional()}),head:()=>pageHead('Featured listing boosts','Promote an approved live property for ₹999 for 30 days. Ordinary posting stays free.'),component:Boosts});
+export const Route=createFileRoute('/boosts')({staticData:{sitemap:"exclude-subtree"},validateSearch:z.object({purchase:z.string().optional()}),head:()=>pageHead('Featured listing boosts','Promote an approved live property for ₹999 for 30 days. Ordinary posting stays free.'),component:Boosts});
 function Boosts(){
  const {user,loading}=useAccount();const {purchase}=Route.useSearch();const [message,setMessage]=useState('');const qc=useQueryClient();const environment=getPaddleEnvironment();const prepare=useServerFn(prepareBoost);const check=useServerFn(checkBoostPayment);
  const listings=useQuery({queryKey:['boost-listings',user?.id,environment],enabled:!!user,queryFn:async()=>{const {data,error}=await supabase.from('property_listings').select('id,name,featured_until,test_featured_until').eq('owner_id',user!.id).eq('status','published').order('created_at',{ascending:false}).order('id').limit(100);if(error)throw error;return data;}});

@@ -18,3 +18,5 @@
 - [x] Refresh the whole website with vibrant colors, raised buttons and cards.
 - [x] Refresh the logo, browser icon and colorful icon treatments.
 - [x] Check the refreshed screens on desktop, tablet and phone.
+
+- [x] Fix the approved sitemap SEO finding and check public-only discovery (served XML verified; 50 tests passed).
